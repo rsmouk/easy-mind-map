@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="fr" dir="ltr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Easy Mind Map – Créer une carte mentale gratuite en 3D</title>
+<meta name="description" content="Créez des cartes mentales avec l’IA, gérez vos tâches et explorez vos idées en 3D. Travaillez hors ligne et exportez en PDF, JSON ou Markdown.">
+<meta name="author" content="mohamed asfar">
+<meta name="theme-color" content="#0f766e">
+<link rel="canonical" href="https://rsmouk.github.io/easy-mind-map/fr/">
+<link rel="alternate" hreflang="en" href="https://rsmouk.github.io/easy-mind-map/">
+<link rel="alternate" hreflang="ar" href="https://rsmouk.github.io/easy-mind-map/ar/">
+<link rel="alternate" hreflang="fr" href="https://rsmouk.github.io/easy-mind-map/fr/">
+<link rel="alternate" hreflang="x-default" href="https://rsmouk.github.io/easy-mind-map/">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Easy Mind Map – Créer une carte mentale gratuite en 3D"><meta property="og:description" content="Créez des cartes mentales avec l’IA, gérez vos tâches et explorez vos idées en 3D. Travaillez hors ligne et exportez en PDF, JSON ou Markdown.">
+<meta property="og:type" content="website"><meta property="og:url" content="https://rsmouk.github.io/easy-mind-map/fr/">
+<meta property="og:image" content="https://rsmouk.github.io/easy-mind-map/icons/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icons/icon-192.png">
+<link rel="apple-touch-icon" href="../icons/icon-180.png">
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Easy Mind Map",
+  "url": "https://rsmouk.github.io/easy-mind-map/fr/",
+  "inLanguage": "fr",
+  "description": "Créez des cartes mentales avec l’IA, gérez vos tâches et explorez vos idées en 3D. Travaillez hors ligne et exportez en PDF, JSON ou Markdown.",
+  "applicationCategory": "ProductivityApplication",
+  "operatingSystem": "Any",
+  "author": {
+    "@type": "Person",
+    "name": "mohamed asfar",
+    "url": "https://hesdev.com/"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}</script>
+<link rel="stylesheet" href="../styles.css">
+<script src="../vendor/tailwind.js"></script></head>
+<body class="flex flex-col">
+
+<header class="relative z-20 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--card)] px-3 py-2 md:grid md:grid-cols-[1fr_auto_1fr]">
+  <div class="flex items-center gap-2 text-sm font-bold">
+    <img alt="" width="24" height="24" style="border-radius:6px" src="../icons/icon-192.png">
+    <span>Easy Mind Map</span>
+  </div>
+  <div class="seg flex gap-1 rounded-lg border border-[var(--border)] bg-[var(--bg)] p-1">
+    <button id="tabTree" class="on">Arbre</button>
+    <button id="tabList">Liste</button><button id="tabSpace" dir="ltr">3D</button>
+  </div>
+  <div class="flex flex-wrap items-center justify-end gap-1">
+    <button class="btn ghost" id="undo" title="Annuler (Ctrl+Z)" data-icon="undo"></button>
+    <button class="btn ghost" id="redo" title="Rétablir (Ctrl+Y)" data-icon="redo"></button>
+    <button class="btn" id="importBtn" title="Importer un JSON" data-icon="up"><span class="hidden lg:inline">Importer</span></button>
+    <button class="btn" id="exportBtn" title="Télécharger le JSON" data-icon="down"><span class="hidden lg:inline">Télécharger</span></button>
+    <button class="btn" id="pdfBtn" title="Exporter et imprimer en PDF" data-icon="down"><span>PDF</span></button>
+    <button class="btn ghost" id="newBtn" title="Nouvelle carte" data-icon="file"></button>
+    <button class="btn ghost" id="themeBtn" title="Changer de thème" data-icon="moon"></button>
+    <button class="btn ghost" id="settingsBtn" title="Paramètres IA" data-icon="key"></button>
+    <input type="file" id="file" accept=".json,application/json" hidden>
+  </div>
+</header>
+
+<div id="bar6">
+<button id="library6" class="btn">Mes cartes</button>
+<button id="search6" class="btn" title="Ctrl + K">Rechercher <kbd dir="ltr">Ctrl K</kbd></button>
+<button id="tasks6" class="btn">Tâches <span id="count6"></span></button>
+<button id="tools6" class="btn">Outils</button>
+<div class="providerPair"><button class="btn" id="vendorLabel" title="Choisir le fournisseur IA"></button><button id="aboutBtn" class="btn" title="À propos" aria-label="À propos" aria-haspopup="dialog"><svg class="i" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7v.2"/></svg></button></div>
+<select class="btn" id="languages" aria-label="Langue"><option lang="en" value="./" >English</option><option lang="ar" value="ar/" >العربية</option><option lang="fr" value="fr/" selected>Français</option></select>
+<button class="btn" hidden id="installBtn">Installer</button><span id="status6"></span>
+</div>
+<dialog id="shelf6">
+<div class="head6"><b>Mes cartes</b><button class="btn" data-close>Fermer</button></div>
+<p class="hint6">Les cartes sont enregistrées dans ce navigateur. Exportez un fichier JSON avant d’effacer les données ou de changer d’appareil.</p>
+<button class="btn primary" id="create6">+ Nouvelle carte</button>
+<div id="books6"></div>
+</dialog>
+<dialog id="finder6">
+<div class="head6"><b id="title6"></b><button class="btn" data-close>Fermer</button></div>
+<input class="field" id="query6" type="search" placeholder="Rechercher dans les titres et les notes…" autocomplete="off">
+<div class="head6" style="margin:12px 0"><select class="field" id="filter6"><option value="all">Tous les éléments</option><option value="tasks">Toutes les tâches</option><option value="todo">À faire</option><option value="doing">En cours</option><option value="done">Terminée</option><option value="late">En retard</option><option value="star">Favoris</option></select><span id="progress6"></span></div>
+<progress id="meter6" max="1"></progress><div id="results6"></div>
+</dialog>
+<dialog id="details6"><form id="detailForm6">
+<div class="head6"><b>Détails</b><button type="button" class="btn" data-close>Fermer</button></div>
+<strong id="name6"></strong>
+<label>Notes<textarea class="field" rows="4" maxlength="5000" id="memo6" placeholder="Décrivez votre idée ou les prochaines étapes"></textarea></label>
+<div class="head6"><label>Statut<select class="field" id="state6"><option value="">Idée</option><option value="todo">À faire</option><option value="doing">En cours</option><option value="done">Terminée</option></select></label><label>Échéance<input class="field" type="date" id="due6"></label></div>
+<label><input type="checkbox" id="star6"> Ajouter aux favoris</label>
+<button class="btn primary" style="width:100%">Enregistrer</button>
+</form></dialog>
+<dialog id="options6">
+<div class="head6"><b>Outils de la carte</b><button class="btn" data-close>Fermer</button></div>
+<button class="btn" id="expand6">Développer toutes les branches</button>
+<button class="btn" id="fold6">Afficher le premier niveau</button>
+<button class="btn" id="palette6">Colorer par branche</button>
+<button class="btn" id="copy6">Créer une copie indépendante</button>
+<button class="btn" id="md6">Exporter le plan en Markdown</button>
+<p class="hint6">Faites un clic droit et choisissez Détails et tâche. Ctrl + clic pour sélectionner plusieurs éléments, Tab pour ajouter une branche et Entrée pour un élément de même niveau.</p>
+</dialog>
+<main class="relative min-h-0 flex-1">
+  <!-- شاشة البداية -->
+  <section id="start" class="absolute inset-0 flex items-center justify-center p-4">
+    <form id="startForm" class="w-full max-w-md text-center">
+      <h1 class="mb-2 text-2xl font-bold">Commencez par une idée</h1>
+      <p class="mb-6 text-sm text-[var(--muted)]">Créez une carte mentale, organisez vos tâches et explorez vos idées en 3D.</p>
+      <div class="flex gap-2">
+        <input id="startInput" class="field" placeholder="Exemple : lancer un projet" maxlength="200" autocomplete="off">
+        <button class="btn primary !h-auto shrink-0">Créer</button>
+      </div>
+      <button type="button" id="startImport" class="mt-4 text-xs text-[var(--muted)] underline">Importer une carte JSON</button>
+<p class="hint6" style="margin-top:26px">Ou choisir un modèle</p><div id="templates6"></div></form>
+  </section>
+
+  <section id="viewport" class="absolute inset-0 overflow-hidden" hidden>
+    <div id="world"><svg id="edges"></svg><div id="nodes"></div></div>
+  </section>
+
+  <div id="zoomBar" dir="ltr" class="absolute bottom-3 left-3 z-10 flex items-center gap-1" hidden>
+    <button class="btn" id="zoomOut" title="Zoom arrière">−</button>
+    <button class="btn !min-w-14" id="zoomVal" title="100%">100%</button>
+    <button class="btn" id="zoomIn" title="Zoom avant">+</button>
+    <button class="btn" id="fitBtn" title="Ajuster à l’écran" data-icon="fit"></button>
+    <button class="btn" id="tidyBtn" title="Disposition automatique" >Organiser</button>
+<button class="btn" id="multi" aria-pressed="false">Sélection multiple</button>
+  </div>
+
+  <section id="list" class="absolute inset-0 overflow-auto p-4" hidden>
+    <div id="listBody" class="mx-auto max-w-3xl rounded-xl border border-[var(--border)] bg-[var(--card)] p-3"></div>
+  </section>
+<section id="space7" hidden style="position:absolute;inset:0;overflow:hidden;background:radial-gradient(ellipse at center,#14b8a612,transparent 75%)">
+<canvas id="canvas7" style="display:block;width:100%;height:100%;touch-action:none;cursor:grab"></canvas>
+<div id="title7" style="position:absolute;top:10px;left:5%;width:90%;text-align:center;font-size:13px;pointer-events:none;white-space:nowrap;text-overflow:ellipsis;overflow:hidden"></div>
+<div style="position:absolute;bottom:12px;left:5%;width:90%;display:flex;gap:5px;justify-content:center;flex-wrap:wrap">
+<button class="btn" id="plus7">+</button><button class="btn" id="minus7">−</button><button class="btn" id="reset7">Réinitialiser</button><button class="btn" id="focus7">Centrer</button><button class="btn" id="fold7">Réduire</button><button class="btn" id="edit7">Voir dans l’arbre</button><button class="btn" id="ai7">Analyser</button></div></section></main>
+
+<div id="menu" hidden></div>
+<div id="toast" hidden></div>
+
+<dialog id="pdfBox" style="width:min(540px,95vw);overflow:auto">
+<div class="flex items-center justify-between"><strong>Imprimer la carte en PDF</strong><button class="btn" id="pdfClose">Fermer ×</button></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0;font-size:14px">
+<label>Papier<select class="field" id="paper"><option>A4</option><option>A3</option><option>Letter</option></select></label>
+<label>Orientation<select class="field" id="orient"><option value="l">Paysage</option><option value="p">Portrait</option></select></label>
+<label>Mise en page<select class="field" id="mode"><option value="auto">Automatique</option><option value="fit">Une page</option><option value="grid">Grille personnalisée</option></select></label>
+<label>Chevauchement<select class="field" id="overlap"><option value="5">5 mm</option><option value="10">10 mm</option><option value="0">Aucun</option></select></label>
+<label hidden id="xl">Colonnes<select class="field" id="cols"></select></label>
+<label hidden id="yl">Lignes<select class="field" id="rows"></select></label></div>
+<canvas id="proof" style="display:block;max-width:100%;max-height:245px;margin:auto;border:1px solid #ddd;background:white"></canvas>
+<p id="stats" style="margin:10px 0;font-size:14px" aria-live="polite"></p>
+<p style="color:var(--muted);font-size:12px">Seules les branches visibles sont imprimées. Assemblez les pages de gauche à droite puis de haut en bas. Imprimez à taille réelle.</p>
+<button id="makePDF" class="btn primary" style="width:100%;margin-top:14px">Télécharger le PDF</button>
+</dialog>
+<dialog id="settings">
+  <h2 class="mb-1 text-base font-bold">Paramètres IA</h2>
+<label>Fournisseur<select class="field mb-3" id="provider"></select></label>
+<div id="customBox" hidden>URL compatible OpenAI Chat Completions<input class="field" dir="ltr" id="endpoint" placeholder="https://example.com/v1"><p class="hint6">Utilisez une adresse fiable. Elle recevra votre clé et le contexte des éléments sélectionnés.</p></div>
+  <label class="mb-1 block text-xs">Clé API</label>
+  <input id="apiKey" type="password" class="field mb-3" dir="ltr" autocomplete="off">
+  <label class="mb-1 block text-xs">Modèle</label>
+  <div class="mb-4 flex gap-2">
+    <input id="model" class="field" dir="ltr" list="models">
+    <datalist id="models"><option value="gemini-3.8-flash"><option value="gemini-3.5-flash-lite"><option value="gemini-flash-latest"></datalist>
+    <button type="button" class="btn !h-auto shrink-0" id="loadModels">Charger les modèles</button>
+  </div>
+  <div class="flex justify-end gap-2">
+</div><label class="text-sm"><input id="remember7" type="checkbox"> Mémoriser la clé sur cet appareil</label>
+<p class="hint6">Par défaut, la clé disparaît au rechargement. Les clés mémorisées sont stockées localement sans chiffrement. Le fournisseur doit autoriser les requêtes du navigateur. Le test peut être facturé.</p>
+<p id="message7" class="text-sm mb-2" role="status"></p><div class="flex justify-end gap-2"><button class="btn" id="test7">Tester</button>
+    <button class="btn" id="settingsClose">Annuler</button>
+    <button class="btn primary" id="settingsSave">Enregistrer</button>
+  </div>
+</dialog>
+
+<dialog id="ai">
+  <h2 class="mb-1 text-base font-bold">Développer avec l’IA</h2>
+  <p id="aiPath" class="mb-3 text-xs text-[var(--muted)]"></p>
+  <div class="mb-3 flex gap-2">
+    <input id="aiHint" class="field" placeholder="Consigne facultative, ex. privilégier le marketing">
+    <button class="btn primary !h-auto shrink-0" id="aiRun">Suggérer</button>
+  </div>
+  <div id="aiList" class="mb-4 max-h-[40vh] overflow-auto"></div>
+  <div class="flex justify-end gap-2">
+    <button class="btn" id="aiClose">Fermer</button>
+    <button class="btn primary" id="aiAdd" disabled>Ajouter la sélection</button>
+  </div>
+</dialog>
+
+<button hidden id="cut" title="Supprimer le lien" aria-label="Supprimer le lien"></button>
+<dialog id="batch"><form id="batchForm"><strong>Modifier les libellés</strong><div id="fields" style="max-height:60vh;overflow:auto;margin:14px 0"></div><button class="btn primary">Enregistrer</button> <button type="button" class="btn" onclick="this.closest('dialog').close()">Annuler</button></form></dialog>
+<aside hidden id="review"><div class="flex justify-between items-center"><strong>Expliquer et analyser</strong><button class="btn" id="dismiss">Fermer ×</button></div><p id="trail"></p><div id="report" aria-live="polite"></div><button class="btn mt-4" id="retry">Relancer</button></aside><dialog id="about" aria-labelledby="aboutTitle">
+<img width="64" height="64" alt="" src="../icons/icon-192.png">
+<h2 id="aboutTitle">Easy Mind Map</h2><p>Créez des cartes mentales avec l’IA, gérez vos tâches et explorez vos idées en 3D. Travaillez hors ligne et exportez en PDF, JSON ou Markdown.</p>
+<div>Développeur</div><strong class="dev" dir="ltr">mohamed asfar</strong>
+<a href="https://hesdev.com/" target="_blank" rel="noopener noreferrer">hesdev.com</a>
+<a href="https://github.com/rsmouk/easy-mind-map" target="_blank" rel="noopener noreferrer" dir="ltr">github.com/rsmouk/easy-mind-map</a>
+<nav class="langlinks"><a lang="en" href="../">English</a><a lang="ar" href="../ar/">العربية</a><a lang="fr" href="../fr/">Français</a></nav>
+<button class="btn" data-close>Fermer</button></dialog>
+<script src="../vendor/jspdf.js"></script>
+<script src="../locales/fr.js"></script>
+<script src="../app.js"></script>
+<script src="../pwa.js"></script>
+</body></html>
