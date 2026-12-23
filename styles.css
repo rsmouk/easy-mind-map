@@ -125,3 +125,14 @@ body.wiring .node :is(.add,.more,.fold){visibility:hidden}
 .langlinks{justify-content:center;gap:16px;font-size:13px}
 @media(max-width:1090px){header #pdfBtn span{display:inline}header #pdfBtn svg{display:none}}
 @media(max-width:640px){#bar6 .providerPair{flex-shrink:0}#bar6 #vendorLabel{max-width:112px;overflow:hidden}}
+#connection,#settings,#ai{overflow:auto}
+#connection h2{font-size:19px;font-weight:700}
+.connSummary,#branchesOption{display:block;max-height:110px;overflow:auto;overflow-wrap:anywhere;font-size:13px;margin:14px 0}
+.connSummary{padding:10px 12px;border-radius:10px;background:var(--hover)}
+.choice9{display:block;width:100%;text-align:start;border-radius:10px;background:var(--card);border:1px solid var(--border);padding:11px 15px;margin-bottom:12px}
+.choice9 small,.generate9 small{display:block;font-size:12px;color:var(--muted);line-height:1.6}
+.choice9:hover:not(:disabled),.choice9:focus-visible,#link9:not(:disabled){border-color:var(--accent);background:color-mix(in srgb,var(--accent) 7%,var(--card))}
+.generate9{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 16px}
+#aiHint,#defaults9{margin-top:5px;font-size:14px;resize:vertical;line-height:1.6}
+#aiRun{flex-shrink:0}
+#aiList{max-height:30vh}

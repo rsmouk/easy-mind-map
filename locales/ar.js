@@ -250,5 +250,9 @@ const ui = {
   "drag_to_rotate_scroll_to_zoom_click_an_ite": "اسحب للتدوير • عجلة الفأرة للتقريب • انقر على عنصر لاختياره",
   "expand": "توسيع",
   "create_a_map_first": "أنشئ خريطة أولاً",
-  "could_not_read_saved_map": "تعذر قراءة الخريطة المحفوظة"
+  "could_not_read_saved_map": "تعذر قراءة الخريطة المحفوظة",
+  "pointHint": "اسحب إلى عنصر ثم اختر ربط أو نقل",
+  "newLinks": "روابط جديدة",
+  "invalidMove": "لا يمكن نقل الجذر أو نقل عنصر إلى أحد فروعه.",
+  "branchLabel": "الفروع المتصلة بهذه النقطة"
 };

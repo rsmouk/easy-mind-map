@@ -169,19 +169,28 @@
   <div class="flex justify-end gap-2">
 </div><label class="text-sm"><input id="remember7" type="checkbox"> Mémoriser la clé sur cet appareil</label>
 <p class="hint6">Par défaut, la clé disparaît au rechargement. Les clés mémorisées sont stockées localement sans chiffrement. Le fournisseur doit autoriser les requêtes du navigateur. Le test peut être facturé.</p>
+<label for="defaults9">Consignes par défaut pour ce fournisseur</label>
+<textarea class="field" id="defaults9" rows="3" maxlength="3000" dir="auto" placeholder="Exemple : propose trois actions concrètes commençant par un verbe."></textarea>
 <p id="message7" class="text-sm mb-2" role="status"></p><div class="flex justify-end gap-2"><button class="btn" id="test7">Tester</button>
     <button class="btn" id="settingsClose">Annuler</button>
     <button class="btn primary" id="settingsSave">Enregistrer</button>
   </div>
 </dialog>
 
+<dialog id="connection" aria-labelledby="connectionTitle">
+ <h2 id="connectionTitle">Relier ou déplacer ?</h2>
+ <div class="connSummary"><div>Éléments · <bdi id="sources9"></bdi></div><div>Cible · <bdi id="target9"></bdi></div></div>
+ <button type="button" id="link9" class="choice9" autofocus><strong>Relier <span id="linkCount"></span></strong><small>Relier sans modifier la position des éléments.</small></button>
+ <button type="button" id="move9" class="choice9"><strong>Déplacer</strong><small id="moveNote" data-default="Déplacer les éléments et leurs branches vers la cible.">Déplacer les éléments et leurs branches vers la cible.</small></button>
+ <label id="branchesOption" hidden><input type="checkbox" id="branches9"> Branches de ce point <span id="branchNames"></span></label>
+ <button type="button" class="btn" data-close>Annuler</button>
+</dialog>
 <dialog id="ai">
   <h2 class="mb-1 text-base font-bold">Développer avec l’IA</h2>
   <p id="aiPath" class="mb-3 text-xs text-[var(--muted)]"></p>
-  <div class="mb-3 flex gap-2">
-    <input id="aiHint" class="field" placeholder="Consigne facultative, ex. privilégier le marketing">
-    <button class="btn primary !h-auto shrink-0" id="aiRun">Suggérer</button>
-  </div>
+  <label for="aiHint">Consignes de génération</label>
+  <textarea id="aiHint" class="field" rows="4" maxlength="3000" dir="auto" placeholder="Exemple : propose trois actions concrètes commençant par un verbe."></textarea>
+  <div class="generate9"><small>Modifiez les consignes avant de générer. Raccourci Ctrl + Entrée.</small><button class="btn primary" id="aiRun">Générer</button></div>
   <div id="aiList" class="mb-4 max-h-[40vh] overflow-auto"></div>
   <div class="flex justify-end gap-2">
     <button class="btn" id="aiClose">Fermer</button>

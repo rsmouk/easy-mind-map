@@ -250,5 +250,9 @@ const ui = {
   "drag_to_rotate_scroll_to_zoom_click_an_ite": "Glissez pour pivoter • Molette pour zoomer • Cliquez pour sélectionner",
   "expand": "Développer",
   "create_a_map_first": "Créez d’abord une carte",
-  "could_not_read_saved_map": "Impossible de lire la carte"
+  "could_not_read_saved_map": "Impossible de lire la carte",
+  "pointHint": "Glissez vers un élément, puis choisissez Relier ou Déplacer",
+  "newLinks": "Nouveaux liens",
+  "invalidMove": "Impossible de déplacer la racine ou un élément dans ses descendants.",
+  "branchLabel": "Branches de ce point"
 };

@@ -169,19 +169,28 @@
   <div class="flex justify-end gap-2">
 </div><label class="text-sm"><input id="remember7" type="checkbox"> Remember key on this device</label>
 <p class="hint6">By default, keys last until reload. Remembered keys are stored locally without encryption. The provider must allow browser requests. Testing sends a short request that may incur charges.</p>
+<label for="defaults9">Default generation instructions for this provider</label>
+<textarea class="field" id="defaults9" rows="3" maxlength="3000" dir="auto" placeholder="Example: Suggest three practical steps, each starting with a verb."></textarea>
 <p id="message7" class="text-sm mb-2" role="status"></p><div class="flex justify-end gap-2"><button class="btn" id="test7">Test connection</button>
     <button class="btn" id="settingsClose">Cancel</button>
     <button class="btn primary" id="settingsSave">Save</button>
   </div>
 </dialog>
 
+<dialog id="connection" aria-labelledby="connectionTitle">
+ <h2 id="connectionTitle">Link or move?</h2>
+ <div class="connSummary"><div>Items · <bdi id="sources9"></bdi></div><div>Target · <bdi id="target9"></bdi></div></div>
+ <button type="button" id="link9" class="choice9" autofocus><strong>Link <span id="linkCount"></span></strong><small>Connect items without changing their positions.</small></button>
+ <button type="button" id="move9" class="choice9"><strong>Move</strong><small id="moveNote" data-default="Move items and their branches to the target.">Move items and their branches to the target.</small></button>
+ <label id="branchesOption" hidden><input type="checkbox" id="branches9"> Branches on this point <span id="branchNames"></span></label>
+ <button type="button" class="btn" data-close>Cancel</button>
+</dialog>
 <dialog id="ai">
   <h2 class="mb-1 text-base font-bold">Expand with AI</h2>
   <p id="aiPath" class="mb-3 text-xs text-[var(--muted)]"></p>
-  <div class="mb-3 flex gap-2">
-    <input id="aiHint" class="field" placeholder="Optional instructions, e.g. focus on marketing">
-    <button class="btn primary !h-auto shrink-0" id="aiRun">Suggest</button>
-  </div>
+  <label for="aiHint">Generation instructions</label>
+  <textarea id="aiHint" class="field" rows="4" maxlength="3000" dir="auto" placeholder="Example: Suggest three practical steps, each starting with a verb."></textarea>
+  <div class="generate9"><small>Edit the instructions before generating. Press Ctrl + Enter to generate.</small><button class="btn primary" id="aiRun">Generate</button></div>
   <div id="aiList" class="mb-4 max-h-[40vh] overflow-auto"></div>
   <div class="flex justify-end gap-2">
     <button class="btn" id="aiClose">Close</button>

@@ -1,4 +1,4 @@
-const cacheName = 'easy-mind-map-v8.0.0';
+const cacheName = 'easy-mind-map-v9.0.0';
 const assets = [
   "./",
   "ar/",

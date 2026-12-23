@@ -169,19 +169,28 @@
   <div class="flex justify-end gap-2">
 </div><label class="text-sm"><input id="remember7" type="checkbox"> تذكّر المفتاح على هذا الجهاز</label>
 <p class="hint6">بدون التذكّر يبقى المفتاح حتى إعادة تحميل الصفحة. عند التذكّر يُخزّن محليًا دون تشفير. يتطلب الاتصال دعم المزود للطلبات من المتصفح. اختبار الاتصال يرسل طلبًا قصيرًا قد يكون مدفوعًا.</p>
+<label for="defaults9">تعليمات التوليد الافتراضية لهذا المزود</label>
+<textarea class="field" id="defaults9" rows="3" maxlength="3000" dir="auto" placeholder="مثال: اقترح ٣ خطوات عملية بالعربية، وابدأ كل خطوة بفعل."></textarea>
 <p id="message7" class="text-sm mb-2" role="status"></p><div class="flex justify-end gap-2"><button class="btn" id="test7">اختبار الاتصال</button>
     <button class="btn" id="settingsClose">إلغاء</button>
     <button class="btn primary" id="settingsSave">حفظ</button>
   </div>
 </dialog>
 
+<dialog id="connection" aria-labelledby="connectionTitle">
+ <h2 id="connectionTitle">ربط أم نقل؟</h2>
+ <div class="connSummary"><div>العناصر · <bdi id="sources9"></bdi></div><div>الوجهة · <bdi id="target9"></bdi></div></div>
+ <button type="button" id="link9" class="choice9" autofocus><strong>ربط <span id="linkCount"></span></strong><small>إنشاء وصلات دون تغيير مواضع العناصر.</small></button>
+ <button type="button" id="move9" class="choice9"><strong>نقل</strong><small id="moveNote" data-default="نقل العناصر وفروعها إلى الوجهة.">نقل العناصر وفروعها إلى الوجهة.</small></button>
+ <label id="branchesOption" hidden><input type="checkbox" id="branches9"> الفروع المتصلة بهذه النقطة <span id="branchNames"></span></label>
+ <button type="button" class="btn" data-close>إلغاء</button>
+</dialog>
 <dialog id="ai">
   <h2 class="mb-1 text-base font-bold">توسيع بالذكاء الاصطناعي</h2>
   <p id="aiPath" class="mb-3 text-xs text-[var(--muted)]"></p>
-  <div class="mb-3 flex gap-2">
-    <input id="aiHint" class="field" placeholder="توجيه اختياري: ركّز على التسويق…">
-    <button class="btn primary !h-auto shrink-0" id="aiRun">اقترح</button>
-  </div>
+  <label for="aiHint">تعليمات التوليد</label>
+  <textarea id="aiHint" class="field" rows="4" maxlength="3000" dir="auto" placeholder="مثال: اقترح ٣ خطوات عملية بالعربية، وابدأ كل خطوة بفعل."></textarea>
+  <div class="generate9"><small>يمكنك تعديل التعليمات قبل التوليد. اضغط Ctrl + Enter للتوليد.</small><button class="btn primary" id="aiRun">توليد</button></div>
   <div id="aiList" class="mb-4 max-h-[40vh] overflow-auto"></div>
   <div class="flex justify-end gap-2">
     <button class="btn" id="aiClose">إغلاق</button>

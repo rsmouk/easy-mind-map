@@ -27,3 +27,9 @@ From the parent of the easy-mind-map directory run `python3 -m http.server 8080`
 Maps stay in browser storage. Download JSON backups before moving between origins, clearing browser storage or switching devices. Use Import to migrate a previous HTML map. The language switch reloads the page, so temporary AI keys must be entered again. Never commit API keys. Remembered keys are stored unencrypted and can be read by scripts sharing the same origin. For a shared or public service, use a separate origin and a secured server-side proxy for credentials.
 
 AI requires internet, provider API access and browser CORS support. Selected branch context is sent only when you request AI features. A custom provider must support OpenAI-compatible chat completions. The service worker caches the application assets only.
+
+## Version 9
+
+Drag a point to a node or another point, then choose Link or Move. Link preserves the tree. Select several nodes and drag from one of them to link the selection to one destination. Existing links are skipped. Move reparents the selected branches. When dragging from a single occupied point, select the branches checkbox to move only its outgoing branches. Escape or Cancel leaves the map unchanged.
+
+AI settings now include default generation instructions per provider, stored locally. Review or edit them in the expansion dialog before selecting Generate (Ctrl/Cmd + Enter). Enter inserts a line break. Opening the dialog sends no generation request.

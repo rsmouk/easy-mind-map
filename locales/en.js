@@ -250,5 +250,9 @@ const ui = {
   "drag_to_rotate_scroll_to_zoom_click_an_ite": "Drag to rotate • Scroll to zoom • Click an item to select",
   "expand": "Expand",
   "create_a_map_first": "Create a map first",
-  "could_not_read_saved_map": "Could not read saved map"
+  "could_not_read_saved_map": "Could not read saved map",
+  "pointHint": "Drag to an item, then choose Link or Move",
+  "newLinks": "New links",
+  "invalidMove": "Cannot move the root or move an item into its descendants.",
+  "branchLabel": "Branches on this point"
 };

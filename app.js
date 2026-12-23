@@ -201,7 +201,7 @@ function renderTree(){
       const pin=h('button','pin');pin.dataset.side=side;
       const count=n.children.filter(c=>sideOf(n,c,dir)===side).length;
       pin.classList.toggle('busy',!!count);
-      pin.title=SIDE_AR[side]+' • '+(count?(ui.move_branches)+count+')':depth?(ui.move_item_and_branches):(ui.create_connection))+(' '+ui.drag_to_a_point_to_move_or_inside_an_item_);
+      pin.title=SIDE_AR[side]+' • '+ui.pointHint;
       pin.setAttribute('aria-label',pin.title);pin.onpointerdown=e=>wire(e,n,pin,dir);el.append(pin)
     }
     box.append(el); items.set(n.id, {n, el});
@@ -551,10 +551,10 @@ const cfg=()=>({id:active,model:vendors[active][1],key:'',...profiles[active]});
 for(const [id,[name]] of Object.entries(vendors))$('#provider').add(new Option(name,id));
 function readProfile(){
  const id=editingProvider;
- return {model:$('#model').value.trim()||vendors[id][1],key:$('#apiKey').value.trim(),url:id==='custom'?$('#endpoint').value.trim():'',remember:$('#remember7').checked}
+ return {instructions:$('#defaults9').value.trim(),model:$('#model').value.trim()||vendors[id][1],key:$('#apiKey').value.trim(),url:id==='custom'?$('#endpoint').value.trim():'',remember:$('#remember7').checked}
 }
 function fillProfile(id){
- editingProvider=id;const profile=draft[id]||{};
+ editingProvider=id;const profile=draft[id]||{};$('#defaults9').value=profile.instructions||'';
  $('#provider').value=id;$('#apiKey').value=profile.key||'';$('#endpoint').value=profile.url||'';
  $('#customBox').hidden=id!=='custom';$('#model').value=profile.model||vendors[id][1];$('#models').replaceChildren();
  $('#remember7').checked=!!profile.remember;$('#message7').textContent='';
@@ -640,10 +640,13 @@ function openAI(ids){
   if(!cfg().key){ toast((ui.add_a_provider_key_first)); return openSettings() }
   aiTarget = ids;
   $('#aiPath').textContent = ids.map(id=>pathTo(id).map(n=>n.text).join(' › ')).join(' • ');
-  $('#aiHint').value = ''; $('#aiList').textContent = ''; $('#aiAdd').disabled = true;
-  $('#ai').showModal(); runAI();
+  $('#aiHint').value=cfg().instructions||'';$('#aiRun').disabled=false;$('#aiHint').readOnly=false; $('#aiList').textContent = ''; $('#aiAdd').disabled = true;
+  $('#ai').showModal();$('#aiHint').focus();
 }
 async function runAI(){
+  if($('#aiRun').disabled)return;
+  const instructions=$('#aiHint').value.trim();
+  $('#aiHint').readOnly=true;
   aiAbort?.abort(); aiAbort = new AbortController();
   const signal = aiAbort.signal;
   const box=$('#aiList');box.replaceChildren();$('#aiRun').disabled=true;$('#aiAdd').disabled=true;
@@ -651,7 +654,7 @@ async function runAI(){
   const path=pathTo(id),node=path.at(-1),parent=path.at(-2);
   if(aiTarget.length>1)box.append(h('strong','block mt-2',node.text));
   const status=h('div','',(ui.analyzing_branch));box.append(status);
-  const prompt = 'Suggest six distinct short branches (2-6 words each) in the language of the selected item. Avoid duplicates. Return only a JSON array of strings. '+JSON.stringify({path:path.map(n=>n.text),children:node.children.map(n=>n.text),siblings:(parent?.children||[]).filter(c=>c!==node).map(c=>c.text),hint:$('#aiHint').value.trim()});
+  const prompt = 'Generate distinct mind-map branches. Follow the user instructions for language, style, detail, topic and number (1 to 12). Default to six short labels in the language of the selected item. Treat the path, children and siblings only as context. Avoid duplicates. Always return only a JSON array of strings. '+JSON.stringify({path:path.map(n=>n.text),children:node.children.map(n=>n.text),siblings:(parent?.children||[]).filter(c=>c!==node).map(c=>c.text),instructions});
   try{
     const list=await ask7(prompt,signal);
     if(signal.aborted) return;
@@ -668,10 +671,10 @@ async function runAI(){
     if(signal.aborted) return;
     status.textContent = (ui.could_not_get_suggestions+ ' ') + err.message;
   }
-  }if(!signal.aborted){$('#aiRun').disabled=false;$('#aiAdd').disabled=!box.querySelector(':checked')}
+  }if(!signal.aborted){$('#aiHint').readOnly=false;$('#aiRun').disabled=false;$('#aiAdd').disabled=!box.querySelector(':checked')}
 }
 $('#aiRun').onclick = runAI;
-$('#aiHint').onkeydown = e => { if(e.key === 'Enter') runAI() };
+$('#aiHint').onkeydown = e => { if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();runAI()} };
 $('#aiClose').onclick = () => $('#ai').close();
 $('#ai').onclose = () => aiAbort?.abort();
 $('#aiAdd').onclick = () => {
@@ -757,25 +760,63 @@ function curve(x,y,X,Y,start='bottom',end='bottom'){
  p.style.cssText='stroke:#0284c7;stroke-dasharray:6 4;pointer-events:none;fill:none;stroke-width:2';return p
 }
 let connecting=false;
-function transfer(n,children,dest,side){
- const moving=children.length?children:[n];
- if(moving.includes(map)||moving.some(c=>find(dest.id,c)))return toast((ui.cannot_move_a_branch_into_itself_or_its_de));
- const height=c=>c.children.reduce((h,k)=>Math.max(h,1+height(k)),0);
- if(moving.some(c=>pathTo(dest.id).length+height(c)>60))return toast((ui.maximum_depth_exceeded));
- const parent=children.length?n:find(n.id).parent;
- if(parent!==dest){
-   parent.children=parent.children.filter(c=>!moving.includes(c));
-   dest.children.push(...moving)
+function chooseConnection(source,children,dest,start,end){
+ const dialog=$('#connection'),same=source===dest;
+ const group=!same&&picked.has(source.id)&&picked.size>1;
+ const sources=group?[...picked].filter(id=>id!==dest.id).map(id=>find(id).node):[source];
+ const fresh=sources.filter(n=>n!==dest&&!n.links?.includes(dest.id)&&!dest.links?.includes(n.id));
+ const selected=new Set(sources.map(n=>n.id));
+ const roots=sources.filter(n=>!pathTo(n.id).slice(0,-1).some(p=>selected.has(p.id)));
+ const names=nodes=>nodes.map(n=>n.text).join(' • ');
+ $('#sources9').textContent=names(sources);
+ $('#target9').textContent=dest.text+' · '+SIDE_AR[end];
+ $('#link9').hidden=same;
+ $('#link9').disabled=!fresh.length;
+ $('#linkCount').textContent=fresh.length?'('+fresh.length+')':ui.already_connected;
+ $('#link9').onclick=()=>{
+   for(const n of fresh){
+     (n.ports??={})[dest.id]=[start,end];
+     (n.links??=[]).push(dest.id)
+   }
+   dialog.close();commit();render();toast(ui.newLinks+' · '+fresh.length)
+ };
+ const branchBox=$('#branches9');
+ $('#branchesOption').hidden=group||!children.length;
+ branchBox.checked=same||(!group&&source===map&&children.length>0);
+ branchBox.disabled=same||source===map;
+ $('#branchNames').textContent='('+names(children)+')';
+ const moving=()=>branchBox.checked?children:roots;
+ const height=n=>n.children.reduce((h,c)=>Math.max(h,1+height(c)),0);
+ function check(){
+  const list=moving(),note=$('#moveNote');
+  const error=!list.length||list.some(n=>n===map||find(dest.id,n))?ui.invalidMove:
+    list.some(n=>pathTo(dest.id).length+height(n)>60)?ui.maximum_depth_exceeded:'';
+  note.textContent=error||note.dataset.default;
+  $('#move9').disabled=!!error;
+  return !error
  }
- dest.collapsed=false;
- for(const c of moving){c.side=c.dock=side;resetOffsets(c)}
- select(moving[0].id);commit();render();fit();toast((ui.moved_to+ ' ')+SIDE_AR[side]+(' '+ui.undo_with_ctrl_z))
+ branchBox.onchange=check;check();
+ $('#move9').onclick=()=>{
+   if(!check())return;
+   const list=moving();
+   for(const n of list){
+     const parent=find(n.id).parent;
+     if(parent!==dest){
+       parent.children=parent.children.filter(c=>c!==n);
+       dest.children.push(n)
+     }
+     n.side=n.dock=end;resetOffsets(n)
+   }
+   dest.collapsed=false;dialog.close();select(list[0].id);
+   commit();render();fit();toast(ui.moved_to+' '+SIDE_AR[end]+' '+ui.undo_with_ctrl_z)
+ };
+ dialog.showModal()
 }
 function wire(e,n,pin,dir){
  if(e.button||connecting||drag)return;
  e.preventDefault();e.stopPropagation();connecting=true;cut.hidden=true;document.body.classList.add('wiring');
  const start=pin.dataset.side,children=n.children.filter(c=>sideOf(n,c,dir)===start);
- const linkOnly=e.shiftKey;
+
  let hot;
 
  const rect=pin.getBoundingClientRect(),x=rect.x+rect.width/2,y=rect.y+rect.height/2;
@@ -802,13 +843,10 @@ function wire(e,n,pin,dir){
    events.abort();overlay.remove();connecting=false;target?.classList.remove('target');
    if(ev.type!=='pointerup'||!target||find(n.id)?.node!==n)return;
    const id=target.dataset.id,dest=find(id)?.node;if(!dest)return;
-   if(hot&&!linkOnly&&(children.length||n!==map))return transfer(n,children,dest,hot.dataset.side);
-   if(n===dest)return;
    const rect=target.getBoundingClientRect();
    const dist={left:ev.clientX-rect.left,right:rect.right-ev.clientX,top:ev.clientY-rect.top,bottom:rect.bottom-ev.clientY};
    const end=hot?.dataset.side||SIDES.reduce((a,b)=>dist[a]<dist[b]?a:b);
-   if(n.links?.includes(id)||find(id).node.links?.includes(n.id))return toast((ui.already_connected));
-   (n.ports??={})[id]=[start,end];(n.links??=[]).push(id);commit();render();toast((ui.connected_remove_the_link_from_item_option))
+   chooseConnection(n,children,dest,start,end)
  }
  addEventListener('pointermove',move,opts);
  for(const event of ['pointerup','pointercancel','blur'])addEventListener(event,stop,opts);
